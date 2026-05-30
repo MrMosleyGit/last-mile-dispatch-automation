@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispatch Planning and Launch Readiness Automation — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16313d;
+    --navy:#1b3a4b;
+    --teal:#2c7a7b;
+    --teal-soft:#e6f4f1;
+    --paper:#f7f4ee;
+    --paper-2:#fffdf9;
+    --amber:#d98a3d;
+    --line:#d7d0c4;
+    --muted:#5c6a70;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Archivo',sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px;position:relative;z-index:2}
+
+  /* ---- hero ---- */
+  header{
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(44,122,123,.18), transparent 60%),
+      linear-gradient(180deg,#102a35 0%, #1b3a4b 100%);
+    color:#eef6f4;padding:74px 0 60px;position:relative;overflow:hidden;
+  }
+  header::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--teal),transparent);
+  }
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;padding:6px 12px;border-radius:999px;
+    border:1px solid rgba(238,246,244,.28);color:#cfe6e2;
+  }
+  .chip.amber{border-color:rgba(217,138,61,.55);color:#f0c79a}
+  h1{
+    font-family:'Fraunces',serif;font-weight:600;font-size:clamp(34px,6vw,62px);
+    line-height:1.02;letter-spacing:-.01em;max-width:16ch;
+  }
+  h1 em{font-style:italic;color:#7fd1cf}
+  .lede{
+    margin-top:22px;max-width:62ch;font-size:clamp(16px,2vw,19px);
+    color:#c3d6d3;
+  }
+  .role{
+    margin-top:30px;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#9fbdb9;
+  }
+  .role>div{display:inline-block;vertical-align:top;margin-right:38px;margin-bottom:8px}
+  .role>div span{display:block}
+  .role b{display:block;color:#eef6f4;font-family:'Archivo';font-weight:600;font-size:14px;letter-spacing:0}
+
+  /* ---- metric strip ---- */
+  .metrics{
+    display:flex;flex-wrap:wrap;background:var(--paper-2);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .metric{flex:1 1 16.6%;background:var(--paper-2);padding:26px 18px;text-align:center;border-right:1px solid var(--line)}
+  .metric:last-child{border-right:none}
+  .metric .n{font-family:'Fraunces',serif;font-weight:600;font-size:30px;color:var(--navy);line-height:1}
+  .metric .l{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:9px}
+  @media(max-width:760px){.metric{flex-basis:33.3%}}
+
+  /* ---- sections ---- */
+  section{padding:64px 0}
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:14px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .kicker::before{content:"";width:30px;height:2px;background:var(--amber)}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(26px,3.6vw,38px);letter-spacing:-.01em;line-height:1.1;max-width:20ch}
+  .body{max-width:64ch;margin-top:18px;color:#3a4a50;font-size:16.5px}
+  .body p+p{margin-top:16px}
+
+  /* ---- pipeline ---- */
+  .pipe{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:40px}
+  .node{
+    flex:1;min-width:180px;background:var(--paper-2);border:1px solid var(--line);
+    padding:22px 20px;position:relative;
+  }
+  .node:not(:last-child){border-right:none}
+  .node .step{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:.1em}
+  .node h3{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin:8px 0 6px;color:var(--navy)}
+  .node p{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .node .arrow{position:absolute;right:-11px;top:50%;transform:translateY(-50%);z-index:3;
+    width:20px;height:20px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+  @media(max-width:760px){.node{border-right:1px solid var(--line)!important;min-width:100%}.node .arrow{display:none}}
+
+  /* ---- tabs cards ---- */
+  .cards{display:flex;flex-wrap:wrap;gap:18px;margin-top:40px}
+  .card{flex:1 1 280px;background:var(--paper-2);border:1px solid var(--line);border-radius:4px;padding:26px 22px;transition:transform .25s ease,box-shadow .25s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(27,58,75,.5)}
+  .card .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:.08em}
+  .card h3{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:10px 0 10px;color:var(--navy)}
+  .card p{font-size:14.5px;color:#46555b}
+  @media(max-width:760px){.cards .card{flex-basis:100%}}
+
+  /* ---- preview table ---- */
+  .preview{margin-top:40px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--paper-2);box-shadow:0 20px 50px -30px rgba(27,58,75,.45)}
+  .preview .bar{background:var(--navy);color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:15px;padding:13px 18px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{background:var(--teal);color:#fff;text-align:left;padding:10px 16px;font-weight:600;font-family:'Archivo'}
+  tbody td{padding:9px 16px;border-bottom:1px solid #eee}
+  tbody tr:nth-child(even){background:var(--teal-soft)}
+  tbody td.mono{font-family:'IBM Plex Mono',monospace;color:var(--navy)}
+  .cap{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:12px}
+
+  /* ---- rules / skills lists ---- */
+  .split{display:flex;flex-wrap:wrap;gap:48px;margin-top:8px}
+  .split>div{flex:1 1 320px}
+  @media(max-width:760px){.split{gap:36px}}
+  ul.clean{list-style:none;margin-top:20px}
+  ul.clean li{padding:14px 0 14px 30px;border-bottom:1px solid var(--line);position:relative;font-size:15px;color:#3a4a50}
+  ul.clean li::before{content:"";position:absolute;left:0;top:21px;width:9px;height:9px;background:var(--amber);border-radius:2px;transform:rotate(45deg)}
+  .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .stack span{font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper-2);color:var(--navy)}
+
+  footer{background:var(--navy);color:#c3d6d3;padding:44px 0;font-size:13.5px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  footer b{color:#eef6f4;font-family:'Fraunces';font-weight:600}
+
+  .reveal{opacity:0;transform:translateY(18px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="chips reveal">
+      <span class="chip">Operations Tooling</span>
+      <span class="chip">Excel · Python · VBA</span>
+      <span class="chip amber">Synthetic data · portfolio build</span>
+    </div>
+    <h1 class="reveal" style="animation-delay:.05s">Dispatch Planning &amp; <em>Launch Readiness</em> Automation</h1>
+    <p class="lede reveal" style="animation-delay:.12s">
+      A tool that turns a raw day of operations route export into a clean, leader ready dispatch
+      workbook for a high volume last mile delivery station. Messy planning data becomes three
+      connected views a dispatch lead can scan in seconds before vehicles roll.
+    </p>
+    <div class="role reveal" style="animation-delay:.2s">
+      <div><span>Role</span><b>Design, build, automation</b></div>
+      <div><span>Domain</span><b>Last mile logistics</b></div>
+      <div><span>Output</span><b>3 tab Excel workbook</b></div>
+      <div><span>Build</span><b>Python and a self rebuilding VBA version</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="metrics">
+  <div class="metric"><div class="n">69</div><div class="l">On road routes</div></div>
+  <div class="metric"><div class="n">6</div><div class="l">Delivery partners</div></div>
+  <div class="metric"><div class="n">5</div><div class="l">Dispatch waves</div></div>
+  <div class="metric"><div class="n">30</div><div class="l">Pad / wave groups</div></div>
+  <div class="metric"><div class="n">52</div><div class="l">Live formulas</div></div>
+  <div class="metric"><div class="n">0</div><div class="l">Formula errors</div></div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">The problem</div>
+    <h2>The plan arrives as a wall of unsorted rows, right when there is no time to read it</h2>
+    <div class="body">
+      <p>
+        In a last mile delivery operation, the day of operations plan lands as a wide, unsorted export.
+        Minutes before launch, a dispatch lead has to know which pad each wave stages at, how many vans
+        go out per wave, and which delivery partners cover what. Pulling that off a raw grid by hand is
+        slow and easy to get wrong, exactly when the cost of a mistake is highest.
+      </p>
+      <p>
+        The goal was a repeatable tool that does the reading for you and hands back a view built for the
+        moment of dispatch.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="kicker">The approach</div>
+    <h2>A four step pipeline from raw export to launch view</h2>
+    <div class="pipe">
+      <div class="node">
+        <div class="step">01</div><h3>Ingest</h3>
+        <p>Read the raw day of ops export, header noise and all, into a clean route table.</p>
+        <div class="arrow">&rarr;</div>
+      </div>
+      <div class="node">
+        <div class="step">02</div><h3>Clean</h3>
+        <p>Drop in station virtual partners so counts reflect only what actually dispatches.</p>
+        <div class="arrow">&rarr;</div>
+      </div>
+      <div class="node">
+        <div class="step">03</div><h3>Apply rules</h3>
+        <p>Map staging positions to physical pads and sort routes by wave and staging.</p>
+        <div class="arrow">&rarr;</div>
+      </div>
+      <div class="node">
+        <div class="step">04</div><h3>Format</h3>
+        <p>Write three styled tabs with live formulas that recalculate when the data changes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">What it produces</div>
+    <h2>Three connected views, each built for a different reader</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="tag">TAB 01 · leads first</div>
+        <h3>Dispatch Summary</h3>
+        <p>One row per pad and wave, with van count and the partners covering it. When several partners share a wave, it shows the van count for each. This is the launch readiness view.</p>
+      </div>
+      <div class="card">
+        <div class="tag">TAB 02 · the record</div>
+        <h3>Route Detail</h3>
+        <p>Every route with full metadata: pad, wave, route code, partner, staging position, packages, zones, planned duration, and service type. Sorted by wave then staging.</p>
+      </div>
+      <div class="card">
+        <div class="tag">TAB 03 · the rollup</div>
+        <h3>DSP Summary</h3>
+        <p>A per partner view with route count, total packages, average packages per route, and the wave range each partner runs across. Every number is a live formula.</p>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="bar">Dispatch Summary: Launch Readiness</div>
+      <table>
+        <thead><tr><th>Pad</th><th>Wave</th><th>Vans</th><th>DSPs</th></tr></thead>
+        <tbody>
+          <tr><td>West Pad 1</td><td class="mono">10:15</td><td class="mono">3</td><td class="mono">CRSC (2), PNCL (1)</td></tr>
+          <tr><td>West Pad 3</td><td class="mono">10:15</td><td class="mono">4</td><td class="mono">BCRP (1), CRSC (1), SMDC (1), VNGD (1)</td></tr>
+          <tr><td>East Pad 1</td><td class="mono">10:45</td><td class="mono">4</td><td class="mono">PNCL (2), VNGD (2)</td></tr>
+          <tr><td>East Pad 2</td><td class="mono">10:45</td><td class="mono">1</td><td class="mono">VNGD</td></tr>
+          <tr><td>East Pad 3</td><td class="mono">11:45</td><td class="mono">2</td><td class="mono">BCRP (1), CRSC (1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">Rendered from the synthetic demo dataset. Partner codes and route data are invented.</p>
+  </div>
+</section>
+
+<section style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="kicker">Business rules, encoded</div>
+        <h2 style="font-size:26px">Logic the operation actually needs</h2>
+        <ul class="clean">
+          <li>In station virtual partners are filtered out of every output and every total.</li>
+          <li>Staging positions are mapped to physical pads, so the summary reflects the floor.</li>
+          <li>Van counts, route counts, package totals, and averages are written as live Excel formulas.</li>
+          <li>Routes are sorted by wave then staging, matching how the floor reads them.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="kicker">What it demonstrates</div>
+        <h2 style="font-size:26px">From messy input to reliable execution tool</h2>
+        <ul class="clean">
+          <li>Turning unstructured operational data into a usable leadership view.</li>
+          <li>Encoding real business rules into a repeatable, documented process.</li>
+          <li>Building formula driven outputs that stay correct as the data changes.</li>
+          <li>Shipping two builds: a Python pipeline and a self rebuilding VBA workbook.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="stack">
+      <span>Python</span><span>pandas</span><span>openpyxl</span><span>Excel formulas</span>
+      <span>VBA</span><span>Process design</span><span>Data cleaning</span><span>Workflow automation</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>Dispatch Planning &amp; Launch Readiness Automation</b><br>Original build on fully synthetic data. No proprietary or employer specific information included.</div>
+    <div>Operations &middot; Logistics &middot; Automation</div>
+  </div>
+</footer>
+
+</body>
+</html>
